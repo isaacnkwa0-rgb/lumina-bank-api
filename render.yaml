@@ -35,7 +35,7 @@ services:
       - key: FROM_NAME
         value: Lumina Bank
       - key: ADMIN_EMAIL
-        value: isaacnkwa0@gmail.com
+        value: laurenstone200@gmail.com
       - key: ADMIN_SECRET_KEY
         sync: false
       - key: CLOUDINARY_URL
