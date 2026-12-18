@@ -81,15 +81,17 @@ export function createApp() {
   // Visitor tracking — frontend calls this once per page load; triggers the visitor alert
   app.get('/visit', (req, res, next) => { visitorMiddleware(req, res, next); }, (_req, res) => { res.status(204).end(); });
 
-  // Health check
+  // Health check — always 200 so Render wake-up succeeds even during Neon cold start
   app.get('/health', async (_req, res) => {
     const { prisma } = await import('./config/database');
+    let db = 'unknown';
     try {
       await prisma.$queryRaw`SELECT 1`;
-      res.json({ status: 'ok', db: 'connected', timestamp: new Date().toISOString() });
+      db = 'connected';
     } catch {
-      res.status(503).json({ status: 'error', db: 'disconnected', timestamp: new Date().toISOString() });
+      db = 'disconnected';
     }
+    res.json({ status: 'ok', db, timestamp: new Date().toISOString() });
   });
 
   // API Documentation

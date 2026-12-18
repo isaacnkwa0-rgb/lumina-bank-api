@@ -129,7 +129,7 @@ export class AuthService {
     const isEmail = identifier.includes('@');
     let user;
     if (isEmail) {
-      user = await prisma.user.findUnique({ where: { email: identifier } });
+      user = await prisma.user.findUnique({ where: { email: identifier.toLowerCase() } });
     } else {
       const account = await prisma.account.findFirst({
         where: { accountNumber: identifier },

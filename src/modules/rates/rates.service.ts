@@ -41,27 +41,41 @@ export class RatesService {
   }
 
   async refreshCryptoPrices(): Promise<void> {
-    try {
-      const res = await fetch(COINGECKO_URL);
-      if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
-      const json = await res.json() as Record<string, { gbp: number }>;
-      const now = new Date();
-      const upserts = Object.entries(json)
-        .filter(([id]) => CRYPTO_ID_MAP[id])
-        .map(([id, prices]) => {
-          const symbol = CRYPTO_ID_MAP[id];
-          const priceGbp = prices.gbp;
-          return prisma.exchangeRate.upsert({
-            where: { baseCurrency_quoteCurrency: { baseCurrency: symbol, quoteCurrency: 'GBP' } },
-            update: { rate: priceGbp, fetchedAt: now },
-            create: { baseCurrency: symbol, quoteCurrency: 'GBP', rate: priceGbp, fetchedAt: now },
+    const maxRetries = 3;
+    let attempt = 0;
+    while (attempt < maxRetries) {
+      try {
+        const res = await fetch(COINGECKO_URL);
+        if (res.status === 429) {
+          const backoff = Math.pow(2, attempt) * 10_000; // 10s, 20s, 40s
+          logger.warn(`CoinGecko rate limited — retrying in ${backoff / 1000}s (attempt ${attempt + 1}/${maxRetries})`);
+          await new Promise((r) => setTimeout(r, backoff));
+          attempt++;
+          continue;
+        }
+        if (!res.ok) throw new Error(`CoinGecko HTTP ${res.status}`);
+        const json = await res.json() as Record<string, { gbp: number }>;
+        const now = new Date();
+        const upserts = Object.entries(json)
+          .filter(([id]) => CRYPTO_ID_MAP[id])
+          .map(([id, prices]) => {
+            const symbol = CRYPTO_ID_MAP[id];
+            const priceGbp = prices.gbp;
+            return prisma.exchangeRate.upsert({
+              where: { baseCurrency_quoteCurrency: { baseCurrency: symbol, quoteCurrency: 'GBP' } },
+              update: { rate: priceGbp, fetchedAt: now },
+              create: { baseCurrency: symbol, quoteCurrency: 'GBP', rate: priceGbp, fetchedAt: now },
+            });
           });
-        });
-      await prisma.$transaction(upserts);
-      logger.info(`Refreshed ${upserts.length} crypto prices from CoinGecko`);
-    } catch (err: unknown) {
-      logger.error('Failed to refresh crypto prices', { err: (err as Error).message });
+        await prisma.$transaction(upserts);
+        logger.info(`Refreshed ${upserts.length} crypto prices from CoinGecko`);
+        return;
+      } catch (err: unknown) {
+        logger.error('Failed to refresh crypto prices', { err: (err as Error).message });
+        return;
+      }
     }
+    logger.error('Failed to refresh crypto prices after retries — CoinGecko rate limit persists');
   }
 
   async getCryptoPricesGbp(): Promise<Record<string, number>> {
