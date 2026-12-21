@@ -11,7 +11,8 @@ export class KycService {
     });
     if (!user) throw new AppError('User not found', 404);
     const submitted = user.kycDocuments !== null;
-    return { status: user.kycStatus, documents: user.kycDocuments, submitted };
+    const status = !submitted && user.kycStatus === KycStatus.PENDING ? 'NOT_SUBMITTED' : user.kycStatus;
+    return { status, documents: user.kycDocuments, submitted };
   }
 
   async submit(userId: string, urls: { idFrontUrl: string; idBackUrl: string }) {
