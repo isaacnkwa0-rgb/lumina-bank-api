@@ -10,7 +10,8 @@ export class KycService {
       select: { kycStatus: true, kycDocuments: true },
     });
     if (!user) throw new AppError('User not found', 404);
-    return { status: user.kycStatus, documents: user.kycDocuments };
+    const submitted = user.kycDocuments !== null;
+    return { status: user.kycStatus, documents: user.kycDocuments, submitted };
   }
 
   async submit(userId: string, urls: { idFrontUrl: string; idBackUrl: string }) {
