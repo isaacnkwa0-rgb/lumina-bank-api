@@ -408,7 +408,10 @@ export class AuthService {
     await this.verifyOtp(user.id, code, 'PASSWORD_RESET');
 
     const passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
-    await prisma.user.update({ where: { id: user.id }, data: { passwordHash } });
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash, failedLoginAttempts: 0, lockedUntil: null },
+    });
     await this.logoutAll(user.id);
     mailService.sendPasswordChanged(user.email).catch(() => {});
     return { message: 'Password reset successfully' };
