@@ -4,7 +4,7 @@
  * Originally from Colombia | Financially stable, close-to-luxury lifestyle
  * Salt Lake City base: Jul 2023 – Mar 2026
  * Turkey sabbatical: Apr 2026 – present
- * Last transaction: June 2026 — credit from Marshal Music
+ * Last transaction: Dec 22 2026 — credit from Marshal Music
  * Target ending balance: $148,535.00
  *
  * Run: node scripts/seed-debbie-bach.js
@@ -166,7 +166,7 @@ function paycheck(y, m, seq) {
 // ── Monthly generator ──────────────────────────────────────────────────────
 function genMonth(y, m) {
   const turkey  = (y === 2026 && m >= 4);
-  const lastMo  = (y === 2026 && m === 6);
+  const lastMo  = (y === 2026 && m === 12);
   const hasWork = !turkey;
 
   // ── NURSING SALARY ──
@@ -201,9 +201,10 @@ function genMonth(y, m) {
   if (lastMo) {
     add('CREDIT','TRANSFER', 40_000,
       'Music Performance Fee – Marshal Music',
-      dt(2026,6,4,10,0),
+      dt(2026,12,22,10,0),
       { merchant:'MARSHAL MUSIC', cpty:'Marshal Music', cptyBank:'JPMorgan Chase Bank',
         meta: { reason: 'Live Performance Fee – Istanbul Concert Series 2026', reference: 'MM-IST-2026-CONTRACT', note: 'Marshal Music Entertainment – performance contract payment' } });
+
   }
 
   // ── HOUSING ──
@@ -698,7 +699,7 @@ function genMonth(y, m) {
 // ── Generate months: July 2023 – June 2026 ────────────────────────────────
 for (let y = 2023; y <= 2026; y++) {
   const startM = y === 2023 ? 7 : 1;
-  const endM   = y === 2026 ? 6 : 12;
+  const endM   = 12;
   for (let m = startM; m <= endM; m++) genMonth(y, m);
 }
 
@@ -715,7 +716,7 @@ const txns = raw.map(t => {
 // ── Final adjustment to hit TARGET_BALANCE exactly ────────────────────────
 const diff = Math.round((TARGET_BALANCE - runBal) * 100) / 100;
 if (Math.abs(diff) >= 0.01) {
-  const adjDate = dt(2026,6,6,17,0);
+  const adjDate = dt(2026,12,23,9,0);
   const bb = Math.round(runBal * 100) / 100;
   runBal = Math.round((diff > 0 ? runBal + diff : runBal - Math.abs(diff)) * 100) / 100;
   txns.push({
