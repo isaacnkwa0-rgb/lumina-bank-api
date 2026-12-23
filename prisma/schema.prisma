@@ -50,6 +50,7 @@ enum AccountType {
   FIXED_DEPOSIT
   BUSINESS
   INVESTMENT
+  PREMIUM
 }
 
 enum AccountStatus {
@@ -971,6 +972,30 @@ model DepositSettings {
   cryptoWallets     Json     @default("{}")
   updatedAt         DateTime @updatedAt
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
