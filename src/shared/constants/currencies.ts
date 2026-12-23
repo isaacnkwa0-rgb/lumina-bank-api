@@ -33,3 +33,7 @@ export const CURRENCY_CODES = SUPPORTED_CURRENCIES.map((c) => c.code);
 export function isSupportedCurrency(code: string): code is CurrencyCode {
   return CURRENCY_CODES.includes(code as CurrencyCode);
 }
+
+export function getCurrencySymbol(code: string): string {
+  return SUPPORTED_CURRENCIES.find((c) => c.code === code)?.symbol ?? code;
+}

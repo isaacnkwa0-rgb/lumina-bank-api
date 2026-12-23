@@ -41,6 +41,7 @@ export class AuthService {
     countryOfResidence?: string;
     taxResidency?: string[];
     accountType?: string;
+    currency?: string;
     ssn?: string;
   }) {
     const existing = await prisma.user.findUnique({ where: { email: data.email } });
@@ -70,9 +71,10 @@ export class AuthService {
 
       await tx.profile.create({ data: { userId: newUser.id } });
 
+      const accountCurrency = data.currency ?? 'GBP';
       const accountNumber = generateAccountNumber();
       const sortCode = generateSortCode();
-      const iban = generateIBAN('GBP');
+      const iban = generateIBAN(accountCurrency);
       await tx.account.create({
         data: {
           userId: newUser.id,
@@ -80,7 +82,7 @@ export class AuthService {
           sortCode,
           iban,
           type: AccountType.CURRENT,
-          currency: 'GBP',
+          currency: accountCurrency,
           balance: 0,
           availableBalance: 0,
           isDefault: true,

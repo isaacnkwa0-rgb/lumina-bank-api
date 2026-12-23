@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isSupportedCurrency } from '../../shared/constants/currencies';
 
 export const registerSchema = z.object({
   firstName: z.string().min(1).max(50).trim(),
@@ -16,6 +17,7 @@ export const registerSchema = z.object({
   countryOfResidence: z.string().optional(),
   taxResidency: z.array(z.string()).optional(),
   accountType: z.enum(['PERSONAL', 'STUDENT', 'JOINT', 'BUSINESS', 'PREMIUM']).optional(),
+  currency: z.string().refine(isSupportedCurrency, { message: 'Unsupported currency code' }).optional().default('GBP'),
   ssn: z.string().regex(/^\d{3}-\d{2}-\d{4}$/).optional(),
 });
 

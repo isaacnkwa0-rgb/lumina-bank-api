@@ -5,6 +5,7 @@ import { AppError } from '../../middleware/error.middleware';
 import { ErrorCodes } from '../../shared/utils/api-response';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 
 const PAYPAL_BASE = process.env.PAYPAL_MODE === 'sandbox'
   ? 'https://api-m.sandbox.paypal.com'
@@ -89,7 +90,7 @@ export class DepositsService {
         userId,
         type: NotificationType.TRANSACTION,
         title: 'Deposit Request Received',
-        body: `Your bank transfer deposit of £${amount.toFixed(2)} has been received and is pending verification. Reference: ${reference}`,
+        body: `Your bank transfer deposit of ${getCurrencySymbol(account.currency)}${amount.toFixed(2)} has been received and is pending verification. Reference: ${reference}`,
       },
     });
 
@@ -152,7 +153,7 @@ export class DepositsService {
         userId,
         type: NotificationType.TRANSACTION,
         title: 'Crypto Deposit Initiated',
-        body: `Send ${coinAmount.toFixed(8)} ${upperCoin} to the address below. Your account will be credited £${amountGbp.toFixed(2)} once confirmed. Reference: ${reference}`,
+        body: `Send ${coinAmount.toFixed(8)} ${upperCoin} to the address below. Your account will be credited ${getCurrencySymbol(account.currency)}${amountGbp.toFixed(2)} once confirmed. Reference: ${reference}`,
       },
     });
 

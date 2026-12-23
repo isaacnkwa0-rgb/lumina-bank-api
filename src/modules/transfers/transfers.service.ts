@@ -6,6 +6,7 @@ import { ErrorCodes } from '../../shared/utils/api-response';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { getPagination, buildPaginationMeta } from '../../shared/utils/pagination';
 import { getBankByCode } from '../../shared/constants/banks';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 import { ratesService } from '../rates/rates.service';
 import { mailService } from '../../shared/services/mail.service';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
@@ -116,7 +117,7 @@ export class TransfersService {
       });
     });
 
-    await this.notify(userId, 'Transfer sent', `£${data.amount.toFixed(2)} moved to your ${toAccount.type} account`);
+    await this.notify(userId, 'Transfer sent', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} moved to your ${toAccount.type} account`);
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
     if (user) {
@@ -215,8 +216,8 @@ export class TransfersService {
       });
     });
 
-    await this.notify(fromUserId, 'Transfer sent', `£${amount.toFixed(2)} sent to ${toAccount.user.firstName} ${toAccount.user.lastName}`);
-    await this.notify(toAccount.userId, 'Money received', `£${amount.toFixed(2)} received from ${fromAccount.user.firstName} ${fromAccount.user.lastName} — ${description}`);
+    await this.notify(fromUserId, 'Transfer sent', `${getCurrencySymbol(fromAccount.currency)}${amount.toFixed(2)} sent to ${toAccount.user.firstName} ${toAccount.user.lastName}`);
+    await this.notify(toAccount.userId, 'Money received', `${getCurrencySymbol(fromAccount.currency)}${amount.toFixed(2)} received from ${fromAccount.user.firstName} ${fromAccount.user.lastName} — ${description}`);
 
     // Email both parties
     const [fromUser, toUser] = await Promise.all([
@@ -382,7 +383,7 @@ export class TransfersService {
       }).catch(() => {});
     }
 
-    await this.notify(userId, 'Transfer submitted', `£${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (1–2 business days)`);
+    await this.notify(userId, 'Transfer submitted', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (1–2 business days)`);
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true, lastName: true } });
     if (user) {
@@ -490,7 +491,7 @@ export class TransfersService {
       });
     });
 
-    await this.notify(userId, 'International transfer submitted', `£${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (3–5 business days)`);
+    await this.notify(userId, 'International transfer submitted', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (3–5 business days)`);
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true, lastName: true } });
     if (user) {
