@@ -197,14 +197,45 @@ function genMonth(y, m) {
     }
   }
 
-  // ── MARSHAL MUSIC – last credit Jun 2026 ──
+  // ── EMPLOYMENT EXTRAS ──
+  // Sign-on bonus – Intermountain was aggressively recruiting RNs post-COVID
+  if (y === 2023 && m === 8) {
+    add('CREDIT','SALARY', 6_500,
+      'Intermountain Healthcare – Sign-On Bonus',
+      dt(2023,8,18,7,0),
+      { merchant:'INTERMOUNTAIN HEALTHCARE PAYROLL', cpty:'Intermountain Medical Center', cptyBank:'Wells Fargo Bank' });
+  }
+  // Annual performance/merit bonus (December, working years only)
+  if (m === 12 && hasWork) {
+    const perfBands = { 2023:[1_800,2_600], 2024:[2_100,2_900], 2025:[2_400,3_200] };
+    const [plo,phi] = perfBands[y] ?? [2_000,3_000];
+    add('CREDIT','SALARY', vary(y,12,300,plo,phi),
+      'Intermountain Healthcare – Annual Performance Bonus',
+      dt(y,12,safe(y,12,5),7,0),
+      { merchant:'INTERMOUNTAIN HEALTHCARE PAYROLL', cpty:'Intermountain Medical Center', cptyBank:'Wells Fargo Bank' });
+  }
+  // Nurse referral bonus – referred a colleague who passed 90-day mark
+  if (y === 2024 && m === 5) {
+    add('CREDIT','SALARY', 2_500,
+      'Intermountain Healthcare – Nurse Referral Bonus',
+      dt(2024,5,10,7,0),
+      { merchant:'INTERMOUNTAIN HEALTHCARE PAYROLL', cpty:'Intermountain Medical Center', cptyBank:'Wells Fargo Bank' });
+  }
+  // Education & certification reimbursement (October, working years)
+  if (m === 10 && hasWork) {
+    add('CREDIT','DEPOSIT', vary(y,10,310,850,1_350),
+      'Intermountain Healthcare – Education Reimbursement',
+      dt(y,10,15,9,0),
+      { merchant:'INTERMOUNTAIN HEALTHCARE', cpty:'Intermountain Medical Center' });
+  }
+
+  // ── MARSHAL MUSIC – last credit Dec 2026 ──
   if (lastMo) {
     add('CREDIT','TRANSFER', 40_000,
-      'Music Performance Fee – Marshal Music',
+      'WIRE CREDIT – MARSHAL MUSIC',
       dt(2026,12,22,10,0),
-      { merchant:'MARSHAL MUSIC', cpty:'Marshal Music', cptyBank:'JPMorgan Chase Bank',
-        meta: { reason: 'Live Performance Fee – Istanbul Concert Series 2026', reference: 'MM-IST-2026-CONTRACT', note: 'Marshal Music Entertainment – performance contract payment' } });
-
+      { merchant:'MARSHAL MUSIC', cpty:'Marshal Music LLC', cptyBank:'JPMorgan Chase Bank',
+        meta: { reference: 'MM-IST-2026-CONTRACT', note: 'Istanbul Concert Series 2026' } });
   }
 
   // ── HOUSING ──
@@ -267,13 +298,13 @@ function genMonth(y, m) {
 
     // Gas — Maverik is the real Utah/Mountain West chain (not Maverick)
     add('DEBIT','CARD_PAYMENT', vary(y,m,20,52,115),
-      'Maverik – Fuel',
+      'Maverik',
       dt(y,m,safe(y,m,7),8,20),
       { merchant:'MAVERIK ADVENTURE FIRST STOP', mcat:'Gas & Fuel' });
 
     if (vary(y,m,21,0,1) > 0.5) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,22,44,88),
-        "Smith's Fuel Center – Gas",
+        "Smith's Fuel Center",
         dt(y,m,safe(y,m,19),8,10),
         { merchant:"SMITH'S FUEL CENTER", mcat:'Gas & Fuel' });
     }
@@ -281,7 +312,7 @@ function genMonth(y, m) {
     // Downtown parking
     if (vary(y,m,23,0,1) > 0.55) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,24,8,24),
-        'ParkSLC – Downtown Parking',
+        'ParkSLC',
         dt(y,m,safe(y,m,14),12,0),
         { merchant:'PARKSALT LAKE CITY', mcat:'Parking' });
     }
@@ -304,30 +335,30 @@ function genMonth(y, m) {
   // ── NURSING SCRUBS (quarterly) ──
   if (!turkey && m % 3 === 0) {
     add('DEBIT','CARD_PAYMENT', vary(y,m,30,88,215),
-      'FIGS – Nursing Scrubs',
+      'FIGS',
       dt(y,m,safe(y,m,12),10,0),
       { merchant:'FIGS INC', mcat:'Work Supplies' });
   }
 
   // ── SUBSCRIPTIONS ──
-  add('DEBIT','CARD_PAYMENT', 15.99, 'Netflix – Monthly',    dt(y,m,1,0,5),  { merchant:'NETFLIX.COM',               mcat:'Entertainment' });
-  add('DEBIT','CARD_PAYMENT', 10.99, 'Spotify Premium',      dt(y,m,3,0,5),  { merchant:'SPOTIFY AB',                mcat:'Entertainment' });
+  add('DEBIT','CARD_PAYMENT', 15.99, 'Netflix',               dt(y,m,1,0,5),  { merchant:'NETFLIX.COM',               mcat:'Entertainment' });
+  add('DEBIT','CARD_PAYMENT', 10.99, 'Spotify',              dt(y,m,3,0,5),  { merchant:'SPOTIFY AB',                mcat:'Entertainment' });
   add('DEBIT','CARD_PAYMENT', 14.99, 'Amazon Prime',         dt(y,m,7,0,5),  { merchant:'AMAZON PRIME',              mcat:'Subscription'  });
-  add('DEBIT','CARD_PAYMENT', 17.99, 'Max (HBO) – Monthly',  dt(y,m,5,0,10), { merchant:'MAX WARNERBROSDISCOVERY',   mcat:'Entertainment' });
+  add('DEBIT','CARD_PAYMENT', 17.99, 'Max',                  dt(y,m,5,0,10), { merchant:'MAX WARNERBROSDISCOVERY',   mcat:'Entertainment' });
   if (y >= 2024) {
-    add('DEBIT','CARD_PAYMENT', 9.99, 'Apple iCloud+ 200GB', dt(y,m,15,0,5), { merchant:'APPLE.COM/BILL',            mcat:'Subscription'  });
+    add('DEBIT','CARD_PAYMENT', 9.99, 'Apple iCloud+',       dt(y,m,15,0,5), { merchant:'APPLE.COM/BILL',            mcat:'Subscription'  });
   }
 
   // ── GROCERIES ──
   if (!turkey) {
     // Smith's (most common SLC grocery chain)
     add('DEBIT','CARD_PAYMENT', vary(y,m,40,88,185),
-      "Smith's Grocery – Weekly Shopping",
+      "Smith's Grocery",
       dt(y,m,safe(y,m,5),17,vary(y,m,70,0,55)|0),
       { merchant:"SMITH'S FOOD AND DRUG", mcat:'Groceries' });
 
     add('DEBIT','CARD_PAYMENT', vary(y,m,41,70,155),
-      "Smith's Grocery – Weekly Shopping",
+      "Smith's Grocery",
       dt(y,m,safe(y,m,13),18,0),
       { merchant:"SMITH'S FOOD AND DRUG", mcat:'Groceries' });
 
@@ -335,7 +366,7 @@ function genMonth(y, m) {
     if (vary(y,m,42,0,1) > 0.4) {
       const isWF = vary(y,m,43,0,1) > 0.5;
       add('DEBIT','CARD_PAYMENT', vary(y,m,44,105,235),
-        isWF ? 'Whole Foods Market – Grocery' : 'Harmons Grocery – Shopping',
+        isWF ? 'Whole Foods Market' : 'Harmons Grocery',
         dt(y,m,safe(y,m,20),17,30),
         { merchant: isWF ? 'WHOLE FOODS MARKET SLC' : 'HARMONS GROCERY SLC', mcat:'Groceries' });
     }
@@ -343,19 +374,19 @@ function genMonth(y, m) {
     // Trader Joe's (Trolley Square SLC)
     if (vary(y,m,45,0,1) > 0.5) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,46,65,145),
-        "Trader Joe's – Trolley Square SLC",
+        "Trader Joe's",
         dt(y,m,safe(y,m,24),16,0),
         { merchant:"TRADER JOE'S SLC", mcat:'Groceries' });
     }
   } else {
     // Istanbul grocery
     add('DEBIT','CARD_PAYMENT', vary(y,m,40,55,120),
-      'Migros – Grocery Shopping Istanbul',
+      'Migros',
       dt(y,m,safe(y,m,8),11,0),
       { merchant:'MIGROS TICARET A.S.', mcat:'Groceries' });
     if (vary(y,m,41,0,1) > 0.45) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,42,38,90),
-        'CarrefourSA – Istanbul',
+        'CarrefourSA',
         dt(y,m,safe(y,m,17),12,0),
         { merchant:'CARREFOURSA ISTANBUL', mcat:'Groceries' });
     }
@@ -367,7 +398,7 @@ function genMonth(y, m) {
     for (let i = 0; i < coffeeCount; i++) {
       const mer = SLC_COFFEE[(y*31+m*17+i*7)%SLC_COFFEE.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,51+i,5.5,14.5),
-        `${mer} – Coffee`,
+        mer,
         dt(y,m,safe(y,m,3+i*6),7,30+i*10),
         { merchant: mer.toUpperCase(), mcat:'Coffee' });
     }
@@ -375,13 +406,13 @@ function genMonth(y, m) {
     // Turkish tea/coffee culture
     for (let i = 0; i < 3; i++) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,50+i,3.5,11),
-        'Starbucks Istanbul – Coffee',
+        'Starbucks Istanbul',
         dt(y,m,safe(y,m,4+i*8),9,30),
         { merchant:'STARBUCKS ISTANBUL', mcat:'Coffee' });
     }
     if (vary(y,m,54,0,1) > 0.4) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,55,4,10),
-        'Mandabatmaz – Turkish Coffee Beyoglu',
+        'Mandabatmaz',
         dt(y,m,safe(y,m,16),11,0),
         { merchant:'MANDABATMAZ KARAKÖY', mcat:'Coffee' });
     }
@@ -393,7 +424,7 @@ function genMonth(y, m) {
     for (let i = 0; i < 2; i++) {
       const mer = SLC_CASUAL[(y*m+i)%SLC_CASUAL.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,55+i,13,42),
-        `Lunch – ${mer}`,
+        mer,
         dt(y,m,safe(y,m,5+i*8),13,15+i*5),
         { merchant: mer.toUpperCase(), mcat:'Restaurants' });
     }
@@ -401,7 +432,7 @@ function genMonth(y, m) {
     // Mid-tier dinner
     const mid = SLC_MIDTIER[(y*m*3)%SLC_MIDTIER.length];
     add('DEBIT','CARD_PAYMENT', vary(y,m,58,62,158),
-      `Dinner – ${mid}`,
+      mid,
       dt(y,m,safe(y,m,10),19,30),
       { merchant: mid.toUpperCase(), mcat:'Restaurants' });
 
@@ -409,7 +440,7 @@ function genMonth(y, m) {
     if (vary(y,m,59,0,1) > 0.45) {
       const fine = SLC_FINE[(y*m*7)%SLC_FINE.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,60,92,248),
-        `Dinner – ${fine}`,
+        fine,
         dt(y,m,safe(y,m,18),20,0),
         { merchant: fine.toUpperCase(), mcat:'Fine Dining' });
     }
@@ -418,7 +449,7 @@ function genMonth(y, m) {
     if (vary(y,m,61,0,1) > 0.5) {
       const lat = SLC_LATIN[(y*m*11)%SLC_LATIN.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,62,28,82),
-        `${lat} – Dinner`,
+        lat,
         dt(y,m,safe(y,m,22),18,30),
         { merchant: lat.toUpperCase(), mcat:'Restaurants' });
     }
@@ -427,7 +458,7 @@ function genMonth(y, m) {
     for (let i = 0; i < (vary(y,m,63,1,4)|0); i++) {
       const app = SLC_DELIVERY[(y*m+i)%SLC_DELIVERY.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,64+i,22,54),
-        `${app} – Food Delivery`,
+        app,
         dt(y,m,safe(y,m,7+i*6),20,0),
         { merchant: app.toUpperCase(), mcat:'Food Delivery' });
     }
@@ -435,7 +466,7 @@ function genMonth(y, m) {
     // Crumbl Cookies (Utah-born chain, iconic)
     if (vary(y,m,68,0,1) > 0.55) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,69,14,28),
-        'Crumbl Cookies – Sugar House',
+        'Crumbl Cookies',
         dt(y,m,safe(y,m,16),15,0),
         { merchant:'CRUMBL COOKIES', mcat:'Bakery' });
     }
@@ -445,14 +476,14 @@ function genMonth(y, m) {
       const rest = IST_RESTAURANTS[(y*m+i*3)%IST_RESTAURANTS.length];
       const amount = vary(y,m,55+i,38, i < 2 ? 95 : 215);
       add('DEBIT','CARD_PAYMENT', amount,
-        `Dinner – ${rest}`,
+        rest,
         dt(y,m,safe(y,m,4+i*7),20,0),
         { merchant: rest.toUpperCase(), mcat:'Restaurants' });
     }
     // Simit/street snacks
     for (let i = 0; i < 2; i++) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,70+i,6,18),
-        'Simit Sarayi – Street Food Istanbul',
+        'Simit Sarayi',
         dt(y,m,safe(y,m,6+i*10),13,0),
         { merchant:'SIMIT SARAYI', mcat:'Restaurants' });
     }
@@ -462,9 +493,9 @@ function genMonth(y, m) {
   if (!turkey) {
     // Hair (Colombian women are known for hair care)
     if (vary(y,m,65,0,1) > 0.3) {
-      const salon = vary(y,m,66,0,1) > 0.5 ? 'Drybar – City Creek Center SLC' : 'Aveda Institute Salt Lake City';
+      const salon = vary(y,m,66,0,1) > 0.5 ? 'Drybar' : 'Aveda Institute';
       add('DEBIT','CARD_PAYMENT', vary(y,m,67,75,195),
-        `${salon} – Hair Styling`,
+        salon,
         dt(y,m,safe(y,m,9),11,0),
         { merchant: salon.toUpperCase(), mcat:'Beauty & Personal Care' });
     }
@@ -472,7 +503,7 @@ function genMonth(y, m) {
     // Nails
     if (vary(y,m,68,0,1) > 0.4) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,69,38,68),
-        'Nail Garden SLC – Gel Manicure & Pedicure',
+        'Nail Garden SLC',
         dt(y,m,safe(y,m,14),12,30),
         { merchant:'NAIL GARDEN SLC', mcat:'Beauty' });
     }
@@ -481,7 +512,7 @@ function genMonth(y, m) {
     if ((y*12+m) % 3 === 0) {
       const isSephora = vary(y,m,70,0,1) > 0.5;
       add('DEBIT','CARD_PAYMENT', vary(y,m,71,65,188),
-        `${isSephora ? 'Sephora City Creek Center' : 'Ulta Beauty SLC'} – Cosmetics`,
+        isSephora ? 'Sephora' : 'Ulta Beauty',
         dt(y,m,safe(y,m,17),14,0),
         { merchant: isSephora ? 'SEPHORA CITY CREEK SLC' : 'ULTA BEAUTY SLC', mcat:'Beauty' });
     }
@@ -489,13 +520,13 @@ function genMonth(y, m) {
     // Istanbul beauty
     if (vary(y,m,65,0,1) > 0.35) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,66,55,155),
-        'Wella Hair Studio – Nisantasi Istanbul',
+        'Wella Hair Studio Nisantasi',
         dt(y,m,safe(y,m,12),11,0),
         { merchant:'WELLA HAIR STUDIO NISANTASI', mcat:'Beauty' });
     }
     if (vary(y,m,67,0,1) > 0.4) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,68,45,110),
-        'Cemberlitas Hamami – Traditional Bath',
+        'Cemberlitas Hamami',
         dt(y,m,safe(y,m,19),14,0),
         { merchant:'CEMBERLITAS HAMAMI', mcat:'Spa & Wellness' });
     }
@@ -504,23 +535,23 @@ function genMonth(y, m) {
   // ── SHOPPING ──
   if (!turkey) {
     const slcShops = [
-      'Nordstrom – City Creek Center',
-      'Zara – City Creek Center',
-      'H&M – Fashion Place Mall',
+      'Nordstrom',
+      'Zara',
+      'H&M',
       'Amazon.com',
-      'Anthropologie – City Creek Center',
-      'Macy\'s – Fashion Place Mall',
+      'Anthropologie',
+      "Macy's",
     ];
     if (vary(y,m,72,0,1) > 0.35) {
       const shop = slcShops[(y*m*3)%slcShops.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,73,52,315),
-        `Shopping – ${shop}`,
+        shop,
         dt(y,m,safe(y,m,16),14,vary(y,m,74,0,55)|0),
         { merchant: shop.toUpperCase(), mcat:'Retail' });
     }
     if (vary(y,m,75,0,1) > 0.5) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,76,15,88),
-        'Amazon.com – Online Purchase',
+        'Amazon.com',
         dt(y,m,safe(y,m,11),10,0),
         { merchant:'AMAZON.COM', mcat:'Online Shopping' });
     }
@@ -529,7 +560,7 @@ function genMonth(y, m) {
       if (vary(y,m,72+i,0,1) > 0.3) {
         const shop = IST_SHOPPING[(y*m+i)%IST_SHOPPING.length];
         add('DEBIT','CARD_PAYMENT', vary(y,m,74+i,62,375),
-          `Shopping – ${shop}`,
+          shop,
           dt(y,m,safe(y,m,8+i*8),15,0),
           { merchant: shop.toUpperCase(), mcat:'Retail' });
       }
@@ -550,13 +581,13 @@ function genMonth(y, m) {
     for (let i = 0; i < 3; i++) {
       const app = IST_TAXI[(y*m+i)%IST_TAXI.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,82+i,8,38),
-        `${app} – City Transport`,
+        app,
         dt(y,m,safe(y,m,5+i*7),14,0),
         { merchant: app.toUpperCase(), mcat:'Transportation' });
     }
     if (vary(y,m,86,0,1) > 0.4) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,87,14,55),
-        'Istanbul Sehir Hatlari – Bosphorus Ferry',
+        'Istanbul Sehir Hatlari',
         dt(y,m,safe(y,m,12),10,30),
         { merchant:'ISTANBUL SEHIR HATLARI', mcat:'Transportation' });
     }
@@ -566,7 +597,7 @@ function genMonth(y, m) {
   if (!turkey && vary(y,m,90,0,1) > 0.4) {
     const isWalgreens = vary(y,m,91,0,1) > 0.5;
     add('DEBIT','CARD_PAYMENT', vary(y,m,92,11,56),
-      `${isWalgreens ? 'Walgreens' : 'CVS Pharmacy'} – Pharmacy`,
+      isWalgreens ? 'Walgreens' : 'CVS Pharmacy',
       dt(y,m,safe(y,m,15),10,0),
       { merchant: isWalgreens ? 'WALGREENS SUGARHOUSE SLC' : 'CVS PHARMACY SLC', mcat:'Pharmacy' });
   }
@@ -574,7 +605,7 @@ function genMonth(y, m) {
   // ── REMITTANCE TO COLOMBIA (quarterly) ──
   if (!turkey && m%3===1 && vary(y,m,93,0,1) > 0.3) {
     add('DEBIT','TRANSFER', vary(y,m,94,200,440),
-      'Remitly – Transfer to Colombia',
+      'Remitly',
       dt(y,m,safe(y,m,25),11,0),
       { merchant:'REMITLY INC', cpty:'Remitly Colombia', mcat:'International Transfer' });
   }
@@ -584,6 +615,20 @@ function genMonth(y, m) {
     add('DEBIT','TRANSFER', vary(y,m,96,350,1_150),
       'Transfer to High-Yield Savings – Ally Bank',
       dt(y,m,safe(y,m,28),10,0),
+      { cpty:'Ally Bank Online Savings', cptyBank:'Ally Bank' });
+  }
+
+  // ── ALLY SAVINGS WITHDRAWAL (before major life events) ──
+  if (y === 2025 && m === 1) {
+    add('CREDIT','TRANSFER', 8_000,
+      'Transfer from Ally Bank Savings',
+      dt(2025,1,8,9,0),
+      { cpty:'Ally Bank Online Savings', cptyBank:'Ally Bank' });
+  }
+  if (y === 2026 && m === 1) {
+    add('CREDIT','TRANSFER', 10_500,
+      'Transfer from Ally Bank Savings',
+      dt(2026,1,9,9,0),
       { cpty:'Ally Bank Online Savings', cptyBank:'Ally Bank' });
   }
 
@@ -616,7 +661,7 @@ function genMonth(y, m) {
   // Black Friday (Nov)
   if (m===11 && !turkey) {
     add('DEBIT','CARD_PAYMENT', vary(y,11,120,285,648),
-      'Black Friday Shopping – Nordstrom City Creek Center',
+      'Nordstrom',
       dt(y,11,29,11,0),
       { merchant:"NORDSTROM CITY CREEK CENTER SLC", mcat:'Retail' });
   }
@@ -624,30 +669,54 @@ function genMonth(y, m) {
   // Christmas (Dec)
   if (m===12 && !turkey) {
     add('DEBIT','CARD_PAYMENT', vary(y,12,121,185,415),
-      'Christmas Gifts – Amazon.com',
+      'Amazon.com',
       dt(y,12,10,10,0),
       { merchant:'AMAZON.COM', mcat:'Retail' });
     add('DEBIT','CARD_PAYMENT', vary(y,12,122,155,375),
-      'Holiday Shopping – Nordstrom City Creek Center',
+      'Nordstrom',
       dt(y,12,14,15,0),
       { merchant:"NORDSTROM CITY CREEK CENTER SLC", mcat:'Retail' });
     // Colombia flight home every other December
     if (y%2===0) {
       add('DEBIT','CARD_PAYMENT', vary(y,12,123,520,885),
-        'Avianca Airlines – SLC to Bogotá (Holiday)',
+        'Avianca Airlines',
         dt(y,12,18,9,0),
         { merchant:'AVIANCA AIRLINES', mcat:'Travel' });
     }
   }
 
+  // ── UTAH HEALTHCARE WORKER RELIEF FUND (one-time, Sep 2023) ──
+  if (y === 2023 && m === 9) {
+    add('CREDIT','DEPOSIT', 1_500,
+      'Utah Dept of Health – Healthcare Worker Relief',
+      dt(2023,9,20,9,0),
+      { merchant:'STATE OF UTAH DHHS', cpty:'Utah Department of Health and Human Services' });
+  }
+
+  // ── FAMILY WIRE FROM COLOMBIA (gift, Jul 2024) ──
+  if (y === 2024 && m === 7) {
+    add('CREDIT','TRANSFER', 5_000,
+      'INCOMING WIRE – BANCO DE BOGOTA',
+      dt(2024,7,22,10,0),
+      { merchant:'BANCO DE BOGOTA', cpty:'Maria Bach Orozco', cptyBank:'Banco de Bogotá' });
+  }
+
+  // ── SECURITY DEPOSIT REFUND (Apr 2026 – left SLC apartment end of March) ──
+  if (y === 2026 && m === 4) {
+    add('CREDIT','DEPOSIT', vary(2026,4,240,1_650,3_200),
+      'Sugarhouse Property Mgmt – Deposit Refund',
+      dt(2026,4,15,9,0),
+      { merchant:'SUGARHOUSE PROPERTY MANAGEMENT', cpty:'Sugarhouse Property Management LLC' });
+  }
+
   // ── TURKEY FLIGHT BOOKING (booked in March 2026) ──
   if (y===2026 && m===3) {
     add('DEBIT','CARD_PAYMENT', vary(2026,3,130,985,1_450),
-      'Turkish Airlines – Salt Lake City to Istanbul (IST)',
+      'Turkish Airlines',
       dt(2026,3,15,10,0),
       { merchant:'TURKISH AIRLINES', mcat:'Travel' });
     add('DEBIT','CARD_PAYMENT', vary(2026,3,131,88,175),
-      'CVS Pharmacy – Travel Clinic & Immunizations',
+      'CVS Pharmacy',
       dt(2026,3,18,10,0),
       { merchant:'CVS PHARMACY TRAVEL CLINIC SLC', mcat:'Medical' });
   }
@@ -655,21 +724,59 @@ function genMonth(y, m) {
   // ── CAPPADOCIA TRIP (May 2026) ──
   if (y===2026 && m===5) {
     add('DEBIT','CARD_PAYMENT', vary(2026,5,150,1_650,2_200),
-      'Argos in Cappadocia – 3 Night Stay',
+      'Argos in Cappadocia',
       dt(2026,5,9,14,0),
       { merchant:'ARGOS IN CAPPADOCIA HOTEL', mcat:'Hotels' });
     add('DEBIT','CARD_PAYMENT', vary(2026,5,151,195,320),
-      'Royal Balloon – Cappadocia Hot Air Balloon Ride',
+      'Royal Balloon',
       dt(2026,5,10,5,0),
       { merchant:'ROYAL BALLOON CAPPADOCIA', mcat:'Activities & Tours' });
     add('DEBIT','CARD_PAYMENT', vary(2026,5,152,45,88),
-      'Goreme Open Air Museum – Admission',
+      'Goreme Open Air Museum',
       dt(2026,5,11,10,0),
       { merchant:'GOREME OPEN AIR MUSEUM', mcat:'Activities' });
     add('DEBIT','CARD_PAYMENT', vary(2026,5,153,55,120),
-      'Dibek Restaurant Goreme – Traditional Turkish Dinner',
+      'Dibek Restaurant Goreme',
       dt(2026,5,10,19,0),
       { merchant:'DIBEK RESTAURANT GOREME', mcat:'Restaurants' });
+  }
+
+  // ── TAX REFUNDS (April – prior year filing) ──
+  if (m === 4 && y >= 2024) {
+    add('CREDIT','DEPOSIT', vary(y,4,220,440,880),
+      'IRS TREAS 310 TAX REF',
+      dt(y,4,Math.max(1,vary(y,4,221,8,20)|0),8,0),
+      { merchant:'IRS TREAS 310', cpty:'United States Treasury' });
+    add('CREDIT','DEPOSIT', vary(y,4,222,85,240),
+      'Utah State Tax Refund',
+      dt(y,4,Math.max(1,vary(y,4,223,13,24)|0),9,0),
+      { merchant:'UTAH TAX COMMISSION', cpty:'Utah State Tax Commission' });
+  }
+
+  // ── PERSONAL TRANSFERS (Zelle / Venmo) ──
+  {
+    const people = ['Sarah Bennett','Jessica Kim','Mike Flores','Carlos Bach','Valentina Bach','Linda Park'];
+    if (vary(y,m,210,0,1) > 0.45) {
+      const name = people[Math.abs(y*31+m*17)%people.length];
+      add('DEBIT','TRANSFER', vary(y,m,211,25,150),
+        `Zelle to ${name}`,
+        dt(y,m,safe(y,m,Math.max(1,vary(y,m,212,4,24)|0)),18,0),
+        { merchant:'ZELLE', cpty:name });
+    }
+    if (vary(y,m,213,0,1) > 0.55) {
+      const name = people[Math.abs(y*17+m*31+2)%people.length];
+      add('CREDIT','TRANSFER', vary(y,m,214,15,100),
+        `Zelle from ${name}`,
+        dt(y,m,safe(y,m,Math.max(1,vary(y,m,215,6,20)|0)),19,0),
+        { merchant:'ZELLE', cpty:name });
+    }
+    if (vary(y,m,216,0,1) > 0.72) {
+      const name = people[Math.abs(y*7+m*23+3)%people.length];
+      add('DEBIT','TRANSFER', vary(y,m,217,10,55),
+        `Venmo to ${name}`,
+        dt(y,m,safe(y,m,Math.max(1,vary(y,m,218,10,26)|0)),20,0),
+        { merchant:'VENMO', cpty:name });
+    }
   }
 
   // ── CARD MAINTENANCE FEE ──
@@ -681,12 +788,12 @@ function genMonth(y, m) {
   // ── CONCERT / EVENTS (SLC) ──
   if (!turkey && vary(y,m,97,0,1) > 0.55) {
     const events = [
-      'Vivint Arena – Event Tickets',
-      'Hale Centre Theatre – Show Tickets',
-      'Utah Jazz – Game Tickets',
-      'The Complex SLC – Concert',
-      "Gracie's Bar SLC – Live Music",
-      'Pioneer Park SLC – Twilight Concert Series',
+      'Vivint Arena',
+      'Hale Centre Theatre',
+      'Utah Jazz',
+      'The Complex SLC',
+      "Gracie's Bar SLC",
+      'Pioneer Park SLC',
     ];
     const ev = events[(y*m*5)%events.length];
     add('DEBIT','CARD_PAYMENT', vary(y,m,98,32,145),
@@ -703,41 +810,38 @@ for (let y = 2023; y <= 2026; y++) {
   for (let m = startM; m <= endM; m++) genMonth(y, m);
 }
 
-// ── Sort chronologically & compute running balance ─────────────────────────
+// ── Sort & compute first-pass total (no references yet) ───────────────────
 raw.sort((a, b) => a.valueDate - b.valueDate);
+let bal = 0;
+for (const t of raw) bal = Math.round((t.type==='CREDIT' ? bal+t.amount : bal-t.amount)*100)/100;
 
+// ── Insert balance adjustment BEFORE Marshal Music (Dec 22) ───────────────
+const diff = Math.round((TARGET_BALANCE - bal) * 100) / 100;
+if (Math.abs(diff) >= 0.01) {
+  raw.push({
+    id: uid(),
+    type:     diff > 0 ? 'CREDIT' : 'DEBIT',
+    category: diff > 0 ? 'DEPOSIT' : 'FEE',
+    amount:   Math.abs(diff),
+    currency: 'USD', status: 'COMPLETED',
+    description: diff > 0 ? 'Ally Bank Savings Transfer' : 'Lumina Bank Annual Fee',
+    merchantName:              diff > 0 ? 'ALLY BANK' : 'LUMINA BANK',
+    merchantCategory:          diff > 0 ? 'Banking'  : 'Banking Fee',
+    counterpartyName: null, counterpartyAccountNumber: null, counterpartyBank: null,
+    metadata: null,
+    valueDate: dt(2026,12,10,9,0),
+    createdAt: dt(2026,12,10,9,0),
+  });
+  raw.sort((a, b) => a.valueDate - b.valueDate);
+}
+
+// ── Final pass: assign references and running balance ─────────────────────
 let runBal = 0;
 const txns = raw.map(t => {
   const bb = Math.round(runBal * 100) / 100;
   runBal = Math.round((t.type === 'CREDIT' ? runBal + t.amount : runBal - t.amount) * 100) / 100;
   return { ...t, reference: ref(t.type === 'CREDIT' ? 'DB-CR' : 'DB-DR'), balanceBefore: bb, balanceAfter: runBal };
 });
-
-// ── Final adjustment to hit TARGET_BALANCE exactly ────────────────────────
-const diff = Math.round((TARGET_BALANCE - runBal) * 100) / 100;
-if (Math.abs(diff) >= 0.01) {
-  const adjDate = dt(2026,12,23,9,0);
-  const bb = Math.round(runBal * 100) / 100;
-  runBal = Math.round((diff > 0 ? runBal + diff : runBal - Math.abs(diff)) * 100) / 100;
-  txns.push({
-    id: uid(),
-    reference: ref(diff > 0 ? 'DB-CR' : 'DB-DR'),
-    accountId: null,
-    currency: 'USD', status: 'COMPLETED',
-    type:     diff > 0 ? 'CREDIT' : 'DEBIT',
-    category: diff > 0 ? 'DEPOSIT' : 'FEE',
-    amount:   Math.abs(diff),
-    description: diff > 0
-      ? 'Ally Bank – Savings Transfer to Lumina'
-      : 'Annual Account Maintenance Fee',
-    merchantName:              diff > 0 ? 'ALLY BANK' : 'LUMINA BANK',
-    merchantCategory:          diff > 0 ? 'Banking'  : 'Banking Fee',
-    counterpartyName: null, counterpartyAccountNumber: null, counterpartyBank: null,
-    metadata: null,
-    balanceBefore: bb, balanceAfter: runBal,
-    valueDate: adjDate, createdAt: adjDate,
-  });
-}
 
 console.log(`\nGenerated ${txns.length} transactions.`);
 console.log(`Final running balance: $${runBal.toLocaleString('en-US',{minimumFractionDigits:2})}`);
