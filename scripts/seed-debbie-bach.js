@@ -165,6 +165,7 @@ function paycheck(y, m, seq) {
 
 // ── Monthly generator ──────────────────────────────────────────────────────
 function genMonth(y, m) {
+  const startIdx = raw.length;
   const turkey  = (y === 2026 && m >= 4);
   const lastMo  = (y === 2026 && m === 12);
   const hasWork = !turkey;
@@ -800,6 +801,23 @@ function genMonth(y, m) {
       ev,
       dt(y,m,safe(y,m,20),19,0),
       { merchant: ev.toUpperCase(), mcat:'Entertainment' });
+  }
+
+  // ── Cap all Dec 2026 transactions (except Marshal Music) to max Dec 15 ──
+  // Keeps Marshal Music on Dec 22 as the clear last transaction with clean gap.
+  // Anything that would have landed Dec 16–31 is spread across Dec 1–15.
+  if (lastMo) {
+    let overflow = 0;
+    for (let i = startIdx; i < raw.length; i++) {
+      if (raw[i].description === 'WIRE CREDIT – MARSHAL MUSIC') continue;
+      const d = raw[i].valueDate.getUTCDate();
+      if (d > 15) {
+        const newDay = 1 + (overflow % 15);
+        overflow++;
+        raw[i].valueDate = dt(2026, 12, newDay, raw[i].valueDate.getUTCHours(), raw[i].valueDate.getUTCMinutes());
+        raw[i].createdAt = raw[i].valueDate;
+      }
+    }
   }
 }
 
