@@ -2,8 +2,8 @@
  * Seed 3-year transaction history for Debbie Bach
  * RN – Intermountain Medical Center, Salt Lake City, Utah
  * Originally from Colombia | Financially stable, close-to-luxury lifestyle
- * Salt Lake City base: Jul 2023 – Mar 2026
- * Turkey sabbatical: Apr 2026 – present
+ * Salt Lake City base: Jul 2023 – Apr 2026
+ * Turkey sabbatical: May 2026 – present
  * Last transaction: Dec 22 2026 — credit from Marshal Music
  * Target ending balance: $148,535.00
  *
@@ -166,9 +166,11 @@ function paycheck(y, m, seq) {
 // ── Monthly generator ──────────────────────────────────────────────────────
 function genMonth(y, m) {
   const startIdx = raw.length;
-  const turkey  = (y === 2026 && m >= 4);
+  const turkey  = (y === 2026 && m >= 5);
   const lastMo  = (y === 2026 && m === 12);
   const hasWork = !turkey;
+  // Jun–Dec 2026: account goes quiet — only bank fees + Marshal Music credit
+  const quietMo = (y === 2026 && m >= 6);
 
   // ── NURSING SALARY ──
   if (hasWork) {
@@ -274,8 +276,8 @@ function genMonth(y, m) {
   }
 
   // ── TURKEY ACCOMMODATION ──
-  if (turkey) {
-    const rent = m===4 ? 1_920 : m===5 ? 1_840 : 1_760;
+  if (turkey && !quietMo) {
+    const rent = m===5 ? 1_840 : 1_760;
     add('DEBIT','PAYMENT', rent,
       `Airbnb – Monthly Stay, Beyoglu Istanbul`,
       dt(y,m,1,10,0),
@@ -283,10 +285,12 @@ function genMonth(y, m) {
   }
 
   // ── PHONE ──
-  add('DEBIT','PAYMENT', 85,
-    'T-Mobile – Monthly Wireless Plan',
-    dt(y,m,12,9,0),
-    { merchant:'T-MOBILE USA', cpty:'T-Mobile USA Inc' });
+  if (!quietMo) {
+    add('DEBIT','PAYMENT', 85,
+      'T-Mobile – Monthly Wireless Plan',
+      dt(y,m,12,9,0),
+      { merchant:'T-MOBILE USA', cpty:'T-Mobile USA Inc' });
+  }
 
   // ── CAR + INSURANCE (SLC only) ──
   if (!turkey) {
@@ -347,12 +351,14 @@ function genMonth(y, m) {
   }
 
   // ── SUBSCRIPTIONS ──
-  add('DEBIT','CARD_PAYMENT', 15.99, 'Netflix',               dt(y,m,1,0,5),  { merchant:'NETFLIX.COM',               mcat:'Entertainment' });
-  add('DEBIT','CARD_PAYMENT', 10.99, 'Spotify',              dt(y,m,3,0,5),  { merchant:'SPOTIFY AB',                mcat:'Entertainment' });
-  add('DEBIT','CARD_PAYMENT', 14.99, 'Amazon Prime',         dt(y,m,7,0,5),  { merchant:'AMAZON PRIME',              mcat:'Subscription'  });
-  add('DEBIT','CARD_PAYMENT', 17.99, 'Max',                  dt(y,m,5,0,10), { merchant:'MAX WARNERBROSDISCOVERY',   mcat:'Entertainment' });
-  if (y >= 2024) {
-    add('DEBIT','CARD_PAYMENT', 9.99, 'Apple iCloud+',       dt(y,m,15,0,5), { merchant:'APPLE.COM/BILL',            mcat:'Subscription'  });
+  if (!quietMo) {
+    add('DEBIT','CARD_PAYMENT', 15.99, 'Netflix',         dt(y,m,1,0,5),  { merchant:'NETFLIX.COM',             mcat:'Entertainment' });
+    add('DEBIT','CARD_PAYMENT', 10.99, 'Spotify',         dt(y,m,3,0,5),  { merchant:'SPOTIFY AB',              mcat:'Entertainment' });
+    add('DEBIT','CARD_PAYMENT', 14.99, 'Amazon Prime',    dt(y,m,7,0,5),  { merchant:'AMAZON PRIME',            mcat:'Subscription'  });
+    add('DEBIT','CARD_PAYMENT', 17.99, 'Max',             dt(y,m,5,0,10), { merchant:'MAX WARNERBROSDISCOVERY', mcat:'Entertainment' });
+    if (y >= 2024) {
+      add('DEBIT','CARD_PAYMENT', 9.99, 'Apple iCloud+', dt(y,m,15,0,5), { merchant:'APPLE.COM/BILL',          mcat:'Subscription'  });
+    }
   }
 
   // ── GROCERIES ──
@@ -384,7 +390,7 @@ function genMonth(y, m) {
         dt(y,m,safe(y,m,24),16,0),
         { merchant:"TRADER JOE'S SLC", mcat:'Groceries' });
     }
-  } else {
+  } else if (!quietMo) {
     // Istanbul grocery
     add('DEBIT','CARD_PAYMENT', vary(y,m,40,55,120),
       'Migros',
@@ -408,7 +414,7 @@ function genMonth(y, m) {
         dt(y,m,safe(y,m,3+i*6),7,30+i*10),
         { merchant: mer.toUpperCase(), mcat:'Coffee' });
     }
-  } else {
+  } else if (!quietMo) {
     // Turkish tea/coffee culture
     for (let i = 0; i < 3; i++) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,50+i,3.5,11),
@@ -476,7 +482,7 @@ function genMonth(y, m) {
         dt(y,m,safe(y,m,16),15,0),
         { merchant:'CRUMBL COOKIES', mcat:'Bakery' });
     }
-  } else {
+  } else if (!quietMo) {
     // Istanbul dining — mix of casual and upscale
     for (let i = 0; i < 4; i++) {
       const rest = IST_RESTAURANTS[(y*m+i*3)%IST_RESTAURANTS.length];
@@ -522,7 +528,7 @@ function genMonth(y, m) {
         dt(y,m,safe(y,m,17),14,0),
         { merchant: isSephora ? 'SEPHORA CITY CREEK SLC' : 'ULTA BEAUTY SLC', mcat:'Beauty' });
     }
-  } else {
+  } else if (!quietMo) {
     // Istanbul beauty
     if (vary(y,m,65,0,1) > 0.35) {
       add('DEBIT','CARD_PAYMENT', vary(y,m,66,55,155),
@@ -561,7 +567,7 @@ function genMonth(y, m) {
         dt(y,m,safe(y,m,11),10,0),
         { merchant:'AMAZON.COM', mcat:'Online Shopping' });
     }
-  } else {
+  } else if (!quietMo) {
     for (let i = 0; i < 2; i++) {
       if (vary(y,m,72+i,0,1) > 0.3) {
         const shop = IST_SHOPPING[(y*m+i)%IST_SHOPPING.length];
@@ -574,7 +580,7 @@ function genMonth(y, m) {
   }
 
   // ── TURKEY ACTIVITIES ──
-  if (turkey) {
+  if (turkey && !quietMo) {
     if (vary(y,m,80,0,1) > 0.3) {
       const act = IST_ACTIVITIES[(y*m*7)%IST_ACTIVITIES.length];
       add('DEBIT','CARD_PAYMENT', vary(y,m,81,22,165),
@@ -765,7 +771,7 @@ function genMonth(y, m) {
   }
 
   // ── PERSONAL TRANSFERS (Zelle / Venmo) ──
-  {
+  if (!quietMo) {
     const people = ['Sarah Bennett','Jessica Kim','Mike Flores','Carlos Bach','Valentina Bach','Linda Park'];
     if (vary(y,m,210,0,1) > 0.45) {
       const name = people[Math.abs(y*31+m*17)%people.length];
@@ -798,7 +804,7 @@ function genMonth(y, m) {
 
   // ── FOREIGN TRANSACTION FEE (2.5% on non-USD card purchases in Turkey) ──
   // Charged per statement cycle — realistic range based on typical Istanbul spend
-  if (turkey) {
+  if (turkey && !quietMo) {
     add('DEBIT','FEE', vary(y,m,251,8,18),
       'Lumina Bank Foreign Transaction Fee',
       dt(y,m,safe(y,m,Math.max(1,vary(y,m,252,5,25)|0)),0,3),
@@ -831,15 +837,16 @@ function genMonth(y, m) {
   // ── Cap all Dec 2026 transactions (except Marshal Music) to max Dec 15 ──
   // Keeps Marshal Music on Dec 22 as the clear last transaction with clean gap.
   // Anything that would have landed Dec 16–31 is spread across Dec 1–15.
-  if (lastMo) {
+  if (lastMo || (y === 2026 && m === 5)) {
+    const CAP_DAY = lastMo ? 15 : 7;
     let overflow = 0;
     for (let i = startIdx; i < raw.length; i++) {
       if (raw[i].description === 'WIRE CREDIT – MARSHAL MUSIC') continue;
       const d = raw[i].valueDate.getUTCDate();
-      if (d > 15) {
-        const newDay = 1 + (overflow % 15);
+      if (d > CAP_DAY) {
+        const newDay = 1 + (overflow % CAP_DAY);
         overflow++;
-        raw[i].valueDate = dt(2026, 12, newDay, raw[i].valueDate.getUTCHours(), raw[i].valueDate.getUTCMinutes());
+        raw[i].valueDate = dt(y, m, newDay, raw[i].valueDate.getUTCHours(), raw[i].valueDate.getUTCMinutes());
         raw[i].createdAt = raw[i].valueDate;
       }
     }
