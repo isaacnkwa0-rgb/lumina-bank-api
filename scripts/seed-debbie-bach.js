@@ -811,11 +811,13 @@ function genMonth(y, m) {
       { merchant:'LUMINA BANK', mcat:'Banking Fee' });
   }
 
-  // ── CARD MAINTENANCE FEE ──
-  add('DEBIT','FEE', vary(y,m,200,8.5,12.5),
-    'Lumina Bank – Monthly Card Maintenance Fee',
-    dt(y,m,2,8,0),
-    { merchant:'LUMINA BANK', mcat:'Banking Fee' });
+  // ── CARD MAINTENANCE FEE (waived once account goes inactive in Turkey) ──
+  if (!turkey) {
+    add('DEBIT','FEE', vary(y,m,200,3,6),
+      'Lumina Bank – Monthly Card Maintenance Fee',
+      dt(y,m,2,8,0),
+      { merchant:'LUMINA BANK', mcat:'Banking Fee' });
+  }
 
   // ── CONCERT / EVENTS (SLC) ──
   if (!turkey && vary(y,m,97,0,1) > 0.55) {
