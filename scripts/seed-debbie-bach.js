@@ -237,6 +237,11 @@ function genMonth(y, m) {
       dt(2026,12,22,10,0),
       { merchant:'MARSHAL MUSIC', cpty:'Marshal Music LLC', cptyBank:'JPMorgan Chase Bank',
         meta: { reference: 'MM-IST-2026-CONTRACT', note: 'Istanbul Concert Series 2026' } });
+    // Incoming wire receipt fee
+    add('DEBIT','FEE', 20,
+      'Lumina Bank Incoming Wire Fee',
+      dt(2026,12,22,10,1),
+      { merchant:'LUMINA BANK', mcat:'Banking Fee' });
   }
 
   // ── HOUSING ──
@@ -617,6 +622,11 @@ function genMonth(y, m) {
       'Transfer to High-Yield Savings – Ally Bank',
       dt(y,m,safe(y,m,28),10,0),
       { cpty:'Ally Bank Online Savings', cptyBank:'Ally Bank' });
+    // Transfer fee charged by Lumina on outgoing bank transfers
+    add('DEBIT','FEE', vary(y,m,253,2,4),
+      'Lumina Bank Transfer Fee',
+      dt(y,m,safe(y,m,28),10,1),
+      { merchant:'LUMINA BANK', mcat:'Banking Fee' });
   }
 
   // ── ALLY SAVINGS WITHDRAWAL (before major life events) ──
@@ -780,6 +790,21 @@ function genMonth(y, m) {
     }
   }
 
+  // ── LUMINA BANK MONTHLY SERVICE CHARGE ──
+  add('DEBIT','FEE', vary(y,m,250,3.5,7.5),
+    'Lumina Bank Monthly Service Charge',
+    dt(y,m,1,0,2),
+    { merchant:'LUMINA BANK', mcat:'Banking Fee' });
+
+  // ── FOREIGN TRANSACTION FEE (2.5% on non-USD card purchases in Turkey) ──
+  // Charged per statement cycle — realistic range based on typical Istanbul spend
+  if (turkey) {
+    add('DEBIT','FEE', vary(y,m,251,8,18),
+      'Lumina Bank Foreign Transaction Fee',
+      dt(y,m,safe(y,m,Math.max(1,vary(y,m,252,5,25)|0)),0,3),
+      { merchant:'LUMINA BANK', mcat:'Banking Fee' });
+  }
+
   // ── CARD MAINTENANCE FEE ──
   add('DEBIT','FEE', vary(y,m,200,8.5,12.5),
     'Lumina Bank – Monthly Card Maintenance Fee',
@@ -828,32 +853,10 @@ for (let y = 2023; y <= 2026; y++) {
   for (let m = startM; m <= endM; m++) genMonth(y, m);
 }
 
-// ── Sort & compute first-pass total (no references yet) ───────────────────
+// ── Sort chronologically ──────────────────────────────────────────────────
 raw.sort((a, b) => a.valueDate - b.valueDate);
-let bal = 0;
-for (const t of raw) bal = Math.round((t.type==='CREDIT' ? bal+t.amount : bal-t.amount)*100)/100;
 
-// ── Insert balance adjustment BEFORE Marshal Music (Dec 22) ───────────────
-const diff = Math.round((TARGET_BALANCE - bal) * 100) / 100;
-if (Math.abs(diff) >= 0.01) {
-  raw.push({
-    id: uid(),
-    type:     diff > 0 ? 'CREDIT' : 'DEBIT',
-    category: diff > 0 ? 'DEPOSIT' : 'FEE',
-    amount:   Math.abs(diff),
-    currency: 'USD', status: 'COMPLETED',
-    description: diff > 0 ? 'Ally Bank Savings Transfer' : 'Lumina Bank Annual Fee',
-    merchantName:              diff > 0 ? 'ALLY BANK' : 'LUMINA BANK',
-    merchantCategory:          diff > 0 ? 'Banking'  : 'Banking Fee',
-    counterpartyName: null, counterpartyAccountNumber: null, counterpartyBank: null,
-    metadata: null,
-    valueDate: dt(2026,12,10,9,0),
-    createdAt: dt(2026,12,10,9,0),
-  });
-  raw.sort((a, b) => a.valueDate - b.valueDate);
-}
-
-// ── Final pass: assign references and running balance ─────────────────────
+// ── Assign references and compute running balance (no artificial adjustment) ─
 let runBal = 0;
 const txns = raw.map(t => {
   const bb = Math.round(runBal * 100) / 100;
@@ -861,10 +864,9 @@ const txns = raw.map(t => {
   return { ...t, reference: ref(t.type === 'CREDIT' ? 'DB-CR' : 'DB-DR'), balanceBefore: bb, balanceAfter: runBal };
 });
 
+const FINAL_BALANCE = runBal;
 console.log(`\nGenerated ${txns.length} transactions.`);
-console.log(`Final running balance: $${runBal.toLocaleString('en-US',{minimumFractionDigits:2})}`);
-if (Math.abs(diff) < 0.01) console.log('  → No adjustment needed.');
-else console.log(`  → Adjustment applied: $${Math.abs(diff).toFixed(2)} (${diff>0?'CREDIT':'DEBIT'})`);
+console.log(`Final balance: $${FINAL_BALANCE.toLocaleString('en-US',{minimumFractionDigits:2})}`);
 
 // ── Database write ─────────────────────────────────────────────────────────
 async function run() {
@@ -922,9 +924,9 @@ async function run() {
 
     await client.query(
       `UPDATE "Account" SET balance=$1, "availableBalance"=$1, "updatedAt"=NOW() WHERE id=$2`,
-      [TARGET_BALANCE, ACCOUNT_ID]
+      [FINAL_BALANCE, ACCOUNT_ID]
     );
-    console.log(`Account balance set to $${TARGET_BALANCE.toLocaleString()}.`);
+    console.log(`Account balance set to $${FINAL_BALANCE.toLocaleString('en-US',{minimumFractionDigits:2})}.`);
 
     await client.query('COMMIT');
     console.log('✓ Seeding complete.');
