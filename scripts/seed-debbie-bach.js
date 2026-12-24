@@ -62,7 +62,7 @@ function add(type, category, amount, desc, date, opts = {}) {
 // ── Opening balance ────────────────────────────────────────────────────────
 add('CREDIT','DEPOSIT', OPENING_DEPOSIT,
   'Opening Balance – Personal Savings Transfer',
-  dt(2023,7,1,9,0),
+  dt(2023,6,30,23,0),
   { merchant:'LUMINA BANK', cpty:'Debbie Bach Personal Savings', cptyBank:'Wells Fargo Bank' });
 
 // ── Merchant catalogues ────────────────────────────────────────────────────
