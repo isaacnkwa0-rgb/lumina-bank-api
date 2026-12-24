@@ -17,7 +17,7 @@ const crypto   = require('crypto');
 
 const DB_URL        = 'postgresql://neondb_owner:npg_3WAOthGKf7Sp@ep-fancy-king-av4xkmb0.c-11.us-east-1.aws.neon.tech/neondb?sslmode=require';
 const TARGET_BALANCE = 148_535.00;
-const OPENING_DEPOSIT = 94_800.00;
+const OPENING_DEPOSIT = 68_000.00;
 
 const pool = new Pool({ connectionString: DB_URL, ssl: { rejectUnauthorized: false } });
 
