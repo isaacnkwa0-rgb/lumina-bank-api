@@ -235,15 +235,10 @@ function genMonth(y, m) {
   // ── MARSHAL MUSIC – last credit Dec 2026 ──
   if (lastMo) {
     add('CREDIT','TRANSFER', 40_000,
-      'WIRE CREDIT – MARSHAL MUSIC',
+      'ACH CREDIT MARSHAL MUSIC LLC',
       dt(2026,12,22,10,0),
       { merchant:'MARSHAL MUSIC', cpty:'Marshal Music LLC', cptyBank:'JPMorgan Chase Bank',
         meta: { reference: 'MM-IST-2026-CONTRACT', note: 'Istanbul Concert Series 2026' } });
-    // Incoming wire receipt fee
-    add('DEBIT','FEE', 20,
-      'Lumina Bank Incoming Wire Fee',
-      dt(2026,12,22,10,1),
-      { merchant:'LUMINA BANK', mcat:'Banking Fee' });
   }
 
   // ── HOUSING ──
@@ -843,7 +838,7 @@ function genMonth(y, m) {
     const CAP_DAY = lastMo ? 15 : 7;
     let overflow = 0;
     for (let i = startIdx; i < raw.length; i++) {
-      if (raw[i].description === 'WIRE CREDIT – MARSHAL MUSIC') continue;
+      if (raw[i].description === 'ACH CREDIT MARSHAL MUSIC LLC') continue;
       const d = raw[i].valueDate.getUTCDate();
       if (d > CAP_DAY) {
         const newDay = 1 + (overflow % CAP_DAY);
