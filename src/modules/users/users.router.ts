@@ -31,7 +31,7 @@ const updateProfileSchema = z.object({
   lastName: z.string().min(1).max(50).optional(),
   phone: z.string().regex(/^\+?[1-9]\d{7,14}$/).optional(),
   dateOfBirth: z.string().date().optional(),
-  nationality: z.string().length(2).toUpperCase().optional(),
+  nationality: z.string().min(1).max(100).optional(),
   address: z.object({
     street: z.string().optional(),
     city: z.string().optional(),
