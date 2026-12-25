@@ -330,7 +330,7 @@ export class TransfersService {
           counterpartyName: data.toAccountName,
           counterpartyAccountNumber: data.toAccountNumber,
           counterpartyBank: bank.name,
-          status: 'PENDING',
+          status: 'COMPLETED',
           metadata: { fee: fee.toString(), bankCode: data.toBankCode },
           valueDate: new Date(),
         },
@@ -363,8 +363,9 @@ export class TransfersService {
           currency: fromAccount.currency,
           transferFee: fee,
           description: data.description,
-          status: TransferStatus.PENDING,
+          status: TransferStatus.COMPLETED,
           type: TransferType.DOMESTIC,
+          executedAt: new Date(),
         },
       });
     });
@@ -383,7 +384,7 @@ export class TransfersService {
       }).catch(() => {});
     }
 
-    await this.notify(userId, 'Transfer submitted', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (1–2 business days)`);
+    await this.notify(userId, 'Transfer sent', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} has been sent successfully`);
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true, lastName: true } });
     if (user) {
@@ -458,7 +459,7 @@ export class TransfersService {
           description: data.description,
           counterpartyName: data.toAccountName,
           counterpartyBank: data.toBankName,
-          status: 'PENDING',
+          status: 'COMPLETED',
           metadata: {
             fxRate: quote.customerRate,
             convertedAmount: quote.convertedAmount,
@@ -485,13 +486,14 @@ export class TransfersService {
           fxFee,
           transferFee,
           description: data.description,
-          status: TransferStatus.PENDING,
+          status: TransferStatus.COMPLETED,
           type: TransferType.INTERNATIONAL,
+          executedAt: new Date(),
         },
       });
     });
 
-    await this.notify(userId, 'International transfer submitted', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} is being processed (3–5 business days)`);
+    await this.notify(userId, 'International transfer sent', `${getCurrencySymbol(fromAccount.currency)}${data.amount.toFixed(2)} to ${data.toAccountName} has been sent successfully`);
 
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { email: true, firstName: true, lastName: true } });
     if (user) {
