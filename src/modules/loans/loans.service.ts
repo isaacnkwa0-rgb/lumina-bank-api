@@ -3,6 +3,7 @@ import { AppError } from '../../middleware/error.middleware';
 import { TransactionType, TransactionStatus, LoanStatus, LoanType, LoanPaymentStatus, TransactionCategory } from '@prisma/client';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 import { uploadBuffer } from '../../config/cloudinary';
 import { mailService } from '../../shared/services/mail.service';
 
@@ -134,7 +135,7 @@ export class LoansService {
         userId,
         type: 'LOAN' as any,
         title: 'Loan Application Received',
-        body: `Your ${type.toLowerCase()} loan application (Ref: ${referenceNumber}) for £${amount.toLocaleString()} is under review.`,
+        body: `Your ${type.toLowerCase()} loan application (Ref: ${referenceNumber}) for ${getCurrencySymbol('GBP')}${amount.toLocaleString()} is under review.`,
       },
     });
 
@@ -295,7 +296,7 @@ export class LoansService {
         guarantorName: guarantor.fullName ? String(guarantor.fullName) : 'Guarantor',
         applicantName,
         loanType: loan.type,
-        amount: `£${Number(loan.principalAmount).toLocaleString()}`,
+        amount: `${getCurrencySymbol('GBP')}${Number(loan.principalAmount).toLocaleString()}`,
         referenceNumber: loan.referenceNumber ?? id,
       }).catch(() => {});
     }

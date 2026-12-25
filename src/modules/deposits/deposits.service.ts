@@ -313,7 +313,7 @@ export class DepositsService {
         userId,
         type: NotificationType.TRANSACTION,
         title: 'PayPal Deposit Successful',
-        body: `£${amount.toLocaleString('en-GB', { minimumFractionDigits: 2 })} has been added to your ${account.type.charAt(0) + account.type.slice(1).toLowerCase()} account.`,
+        body: `${getCurrencySymbol(account.currency)}${amount.toLocaleString('en-GB', { minimumFractionDigits: 2 })} has been added to your ${account.type.charAt(0) + account.type.slice(1).toLowerCase()} account.`,
       },
     });
 

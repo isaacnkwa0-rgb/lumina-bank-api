@@ -4,6 +4,7 @@ import { ErrorCodes } from '../../shared/utils/api-response';
 import { StandingOrderFreq, StandingOrderStatus, TransactionType, TransactionCategory, TransactionStatus } from '@prisma/client';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { mailService } from '../../shared/services/mail.service';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 
 function nextDate(from: Date, freq: StandingOrderFreq): Date {
   const d = new Date(from);
@@ -146,7 +147,7 @@ export class StandingOrdersService {
               userId: order.userId,
               type: 'TRANSFER' as any,
               title: 'Standing Order Executed',
-              body: `£${amount.toLocaleString()} sent to ${order.toAccountName} — ${order.description}`,
+              body: `${getCurrencySymbol(account.currency)}${amount.toLocaleString()} sent to ${order.toAccountName} — ${order.description}`,
             },
           }),
         ]);

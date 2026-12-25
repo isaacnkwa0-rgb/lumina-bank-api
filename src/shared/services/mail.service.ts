@@ -2,6 +2,7 @@ import { Resend } from 'resend';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
+import { getCurrencySymbol } from '../constants/currencies';
 
 interface MailOptions {
   to: string;
@@ -333,7 +334,7 @@ export const mailService = {
     <p>We have received your <strong>${type} Loan</strong> application and it has been <strong>acknowledged</strong> by our team.</p>
     <div style="background:#F8F8F8;border:1px solid #E8E8E8;border-radius:4px;padding:14px 18px;margin:20px 0;">
       <p style="margin:0 0 8px;font-size:11px;color:#AAAAAA;text-transform:uppercase;letter-spacing:1px">Application Details</p>
-      <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#333;">£${amount}</p>
+      <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#333;">${getCurrencySymbol('GBP')}${amount}</p>
       <p style="margin:0;font-size:13px;color:#767676;">${type} Loan</p>
       <p style="margin:4px 0 0;font-size:12px;color:#AAAAAA;font-family:monospace;">Ref: ${referenceNumber}</p>
     </div>
@@ -358,7 +359,7 @@ export const mailService = {
     <p>Your <strong>${type} Loan</strong> application has been returned to <strong>pending review</strong> by our team.</p>
     <div style="background:#F8F8F8;border:1px solid #E8E8E8;border-radius:4px;padding:14px 18px;margin:20px 0;">
       <p style="margin:0 0 8px;font-size:11px;color:#AAAAAA;text-transform:uppercase;letter-spacing:1px">Application Details</p>
-      <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#333;">£${amount}</p>
+      <p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#333;">${getCurrencySymbol('GBP')}${amount}</p>
       <p style="margin:0;font-size:13px;color:#767676;">${type} Loan</p>
       <p style="margin:4px 0 0;font-size:12px;color:#AAAAAA;font-family:monospace;">Ref: ${referenceNumber}</p>
     </div>
@@ -376,7 +377,7 @@ export const mailService = {
     const type = loanType.charAt(0).toUpperCase() + loanType.slice(1).toLowerCase();
     const body = approved
       ? `<p>Great news! Your <strong>${type} loan application</strong> has been approved.</p>
-         <p><strong>Amount:</strong> £${amount?.toLocaleString() ?? '—'}<br/>The funds have been credited to your account and are available immediately.</p>
+         <p><strong>Amount:</strong> ${getCurrencySymbol('GBP')}${amount?.toLocaleString() ?? '—'}<br/>The funds have been credited to your account and are available immediately.</p>
          <p class="note">Log in to your Lumina Bank app to view your repayment schedule.</p>`
       : `<p>We regret to inform you that your <strong>${type} loan application</strong> has not been approved at this time.</p>
          ${reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ''}
@@ -492,7 +493,7 @@ export const mailService = {
     const type = insuranceType.charAt(0).toUpperCase() + insuranceType.slice(1).toLowerCase();
     const body = accepted
       ? `<p>Your <strong>${type} insurance</strong> quote has been <strong>accepted</strong>.</p>
-         ${premium ? `<p><strong>Monthly premium:</strong> £${premium.toFixed(2)}</p>` : ''}
+         ${premium ? `<p><strong>Monthly premium:</strong> ${getCurrencySymbol('GBP')}${premium.toFixed(2)}</p>` : ''}
          <p>Your policy is now active. Log in to the Lumina Bank app to view your policy details.</p>`
       : `<p>Unfortunately your <strong>${type} insurance</strong> quote could not be processed at this time.</p>
          ${notes ? `<p><strong>Reason:</strong> ${notes}</p>` : ''}
@@ -541,12 +542,12 @@ export const mailService = {
     const body = approved
       ? `<p>Your crypto purchase order has been <strong>approved</strong> and is being processed.</p>
          <p><strong>Asset:</strong> ${coin}<br/>
-         <strong>Amount:</strong> £${amountGbp.toFixed(2)}<br/>
+         <strong>Amount:</strong> ${getCurrencySymbol('GBP')}${amountGbp.toFixed(2)}<br/>
          <strong>Reference:</strong> ${reference}</p>
          <p class="note">Your crypto will be sent to the wallet address you provided within 1–2 business days.</p>`
       : `<p>Unfortunately your crypto purchase order could not be processed.</p>
          <p><strong>Asset:</strong> ${coin}<br/>
-         <strong>Amount:</strong> £${amountGbp.toFixed(2)}<br/>
+         <strong>Amount:</strong> ${getCurrencySymbol('GBP')}${amountGbp.toFixed(2)}<br/>
          <strong>Reference:</strong> ${reference}</p>
          ${reason ? `<p><strong>Reason:</strong> ${reason}</p>` : ''}
          <p>The full amount including the processing fee has been <strong>refunded to your account</strong>.</p>`;
@@ -779,12 +780,12 @@ export const mailService = {
       <div style="background:#F8F8F8;border-left:4px solid #DB0011;padding:14px 18px;margin:20px 0;border-radius:4px;">
         <p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#333;">${firstName} ${lastName} &mdash; ${type} Loan</p>
         <p style="margin:0 0 4px;font-size:13px;color:#767676;">${email}</p>
-        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Amount:</strong> £${amount.toLocaleString()}</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Amount:</strong> ${getCurrencySymbol('GBP')}${amount.toLocaleString()}</p>
         <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Term:</strong> ${termMonths} months</p>
         <p style="margin:4px 0 0;font-size:12px;color:#AAAAAA;font-family:monospace;">Loan ID: ${loanId}</p>
       </div>
       <p>Log in to the admin panel to approve or reject this application.</p>`;
-    await send({ to, subject: `Loan application: £${amount.toLocaleString()} ${type} loan from ${firstName} ${lastName} | Lumina Bank`, html: layout('New Loan Application', body) });
+    await send({ to, subject: `Loan application: ${getCurrencySymbol('GBP')}${amount.toLocaleString()} ${type} loan from ${firstName} ${lastName} | Lumina Bank`, html: layout('New Loan Application', body) });
   },
 
   async sendNewDisputeAlert(to: string, opts: { firstName: string; lastName: string; email: string; subject: string; description: string; disputeId: string }): Promise<void> {
@@ -810,7 +811,7 @@ export const mailService = {
       <div style="background:#F8F8F8;border-left:4px solid #DB0011;padding:14px 18px;margin:20px 0;border-radius:4px;">
         <p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#333;">${firstName} ${lastName} &mdash; ${type} Insurance</p>
         <p style="margin:0 0 4px;font-size:13px;color:#767676;">${email}</p>
-        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Estimated premium:</strong> £${premium.toFixed(2)}/month</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Estimated premium:</strong> ${getCurrencySymbol('GBP')}${premium.toFixed(2)}/month</p>
         <p style="margin:4px 0 0;font-size:12px;color:#AAAAAA;font-family:monospace;">Quote ID: ${quoteId}</p>
       </div>
       <p>Log in to the admin panel to accept or decline this quote.</p>`;
@@ -824,11 +825,11 @@ export const mailService = {
       <div style="background:#F8F8F8;border-left:4px solid #DB0011;padding:14px 18px;margin:20px 0;border-radius:4px;">
         <p style="margin:0 0 6px;font-size:15px;font-weight:700;color:#333;">${firstName} ${lastName} &mdash; ${coin}</p>
         <p style="margin:0 0 4px;font-size:13px;color:#767676;">${email}</p>
-        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Amount:</strong> £${amountGbp.toFixed(2)}</p>
+        <p style="margin:4px 0 0;font-size:13px;color:#333;"><strong>Amount:</strong> ${getCurrencySymbol('GBP')}${amountGbp.toFixed(2)}</p>
         <p style="margin:4px 0 0;font-size:12px;color:#AAAAAA;font-family:monospace;">Ref: ${reference}</p>
       </div>
       <p>Log in to the admin panel to approve or reject this order.</p>`;
-    await send({ to, subject: `Crypto order: £${amountGbp.toFixed(2)} ${coin} from ${firstName} ${lastName} | Lumina Bank`, html: layout('New Crypto Order', body) });
+    await send({ to, subject: `Crypto order: ${getCurrencySymbol('GBP')}${amountGbp.toFixed(2)} ${coin} from ${firstName} ${lastName} | Lumina Bank`, html: layout('New Crypto Order', body) });
   },
 
   async sendLargeTransferAlert(to: string, opts: { firstName: string; lastName: string; email: string; amount: number; currency: string; recipient: string; transferId: string }): Promise<void> {

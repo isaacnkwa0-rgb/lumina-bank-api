@@ -305,7 +305,7 @@ export class TransfersService {
     const total = amount.plus(fee);
 
     if (fromAccount.availableBalance.lessThan(total)) {
-      throw new AppError('Insufficient funds (including £1.50 transfer fee)', 400, ErrorCodes.ACCT_003);
+      throw new AppError(`Insufficient funds (including ${getCurrencySymbol(fromAccount.currency)}1.50 transfer fee)`, 400, ErrorCodes.ACCT_003);
     }
 
     const balanceAfter = fromAccount.balance.minus(total);
@@ -435,7 +435,7 @@ export class TransfersService {
     const total = amount.plus(fxFee).plus(transferFee);
 
     if (fromAccount.availableBalance.lessThan(total)) {
-      throw new AppError('Insufficient funds (including FX fee and £5.00 transfer fee)', 400, ErrorCodes.ACCT_003);
+      throw new AppError(`Insufficient funds (including FX fee and ${getCurrencySymbol(fromAccount.currency)}5.00 transfer fee)`, 400, ErrorCodes.ACCT_003);
     }
 
     const balanceAfter = fromAccount.balance.minus(total);
@@ -623,7 +623,7 @@ export class TransfersService {
     const spent = Number(result._sum.amount ?? 0);
     if (spent + amountGbp > limit) {
       throw new AppError(
-        `Daily transfer limit of £${limit.toLocaleString()} exceeded. You have £${(limit - spent).toFixed(2)} remaining today.`,
+        `Daily transfer limit of ${getCurrencySymbol('GBP')}${limit.toLocaleString()} exceeded. You have ${getCurrencySymbol('GBP')}${(limit - spent).toFixed(2)} remaining today.`,
         400,
         ErrorCodes.TRNF_004
       );

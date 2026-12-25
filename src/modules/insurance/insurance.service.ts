@@ -2,6 +2,7 @@ import { prisma } from '../../config/database';
 import { AppError } from '../../middleware/error.middleware';
 import { InsuranceType, InsuranceStatus, NotificationType } from '@prisma/client';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 
 const BASE_PREMIUMS: Record<InsuranceType, number> = {
   LIFE:     8.50,
@@ -66,7 +67,7 @@ export class InsuranceService {
         userId,
         type: NotificationType.SYSTEM,
         title: 'Insurance quote ready',
-        body: `Your ${insuranceType.toLowerCase()} insurance quote is ready. Estimated premium: £${premium.toFixed(2)}/mo. Our team will be in touch within 24 hours.`,
+        body: `Your ${insuranceType.toLowerCase()} insurance quote is ready. Estimated premium: ${getCurrencySymbol('GBP')}${premium.toFixed(2)}/mo. Our team will be in touch within 24 hours.`,
       },
     });
 

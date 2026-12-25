@@ -5,6 +5,7 @@ import { AppError } from '../../middleware/error.middleware';
 import { ErrorCodes } from '../../shared/utils/api-response';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 
 interface CreateOrderInput {
   accountId: string;
@@ -92,7 +93,7 @@ export class CryptoService {
           userId,
           type: NotificationType.SYSTEM,
           title: 'Crypto Order Submitted',
-          body: `Your order to buy ${coin} worth £${amountGbp.toFixed(2)} has been submitted for compliance review. Reference: ${reference}`,
+          body: `Your order to buy ${coin} worth ${getCurrencySymbol(account.currency)}${amountGbp.toFixed(2)} has been submitted for compliance review. Reference: ${reference}`,
         },
       }),
       prisma.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true, email: true } }),

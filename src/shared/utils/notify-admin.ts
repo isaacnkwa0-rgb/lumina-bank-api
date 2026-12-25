@@ -3,6 +3,7 @@ import { mailService } from '../services/mail.service';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
 import { AdminNotificationType } from '@prisma/client';
+import { getCurrencySymbol } from '../constants/currencies';
 
 type AdminAlertPayload =
   | { type: 'NEW_REGISTRATION'; firstName: string; lastName: string; email: string; accountType?: string }
@@ -44,8 +45,8 @@ function buildRecord(payload: AdminAlertPayload): { type: AdminNotificationType;
     const loanLabel = payload.loanType.charAt(0).toUpperCase() + payload.loanType.slice(1).toLowerCase();
     return {
       type: AdminNotificationType.LOAN_APPLICATION,
-      title: `Loan application: £${payload.amount.toLocaleString()} ${loanLabel} loan`,
-      message: `${payload.firstName} ${payload.lastName} (${payload.email}) applied for a £${payload.amount.toLocaleString()} ${loanLabel} loan over ${payload.termMonths} months.`,
+      title: `Loan application: ${getCurrencySymbol('GBP')}${payload.amount.toLocaleString()} ${loanLabel} loan`,
+      message: `${payload.firstName} ${payload.lastName} (${payload.email}) applied for a ${getCurrencySymbol('GBP')}${payload.amount.toLocaleString()} ${loanLabel} loan over ${payload.termMonths} months.`,
       metadata: { loanId: payload.loanId, email: payload.email, amount: payload.amount, loanType: payload.loanType, termMonths: payload.termMonths },
     };
   }
@@ -62,14 +63,14 @@ function buildRecord(payload: AdminAlertPayload): { type: AdminNotificationType;
     return {
       type: AdminNotificationType.INSURANCE_QUOTE,
       title: `Insurance quote: ${insuranceLabel} from ${payload.firstName} ${payload.lastName}`,
-      message: `${payload.email} requested a ${insuranceLabel} insurance quote at £${payload.premium.toFixed(2)}/month.`,
+      message: `${payload.email} requested a ${insuranceLabel} insurance quote at ${getCurrencySymbol('GBP')}${payload.premium.toFixed(2)}/month.`,
       metadata: { quoteId: payload.quoteId, email: payload.email, insuranceType: payload.insuranceType, premium: payload.premium },
     };
   }
   if (type === 'CRYPTO_ORDER') {
     return {
       type: AdminNotificationType.CRYPTO_ORDER,
-      title: `Crypto order: £${payload.amountGbp.toFixed(2)} ${payload.coin}`,
+      title: `Crypto order: ${getCurrencySymbol('GBP')}${payload.amountGbp.toFixed(2)} ${payload.coin}`,
       message: `${payload.firstName} ${payload.lastName} (${payload.email}) submitted a crypto purchase order.`,
       metadata: { reference: payload.reference, email: payload.email, coin: payload.coin, amountGbp: payload.amountGbp },
     };

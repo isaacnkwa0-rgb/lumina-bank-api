@@ -9,6 +9,7 @@ import { ErrorCodes } from '../../shared/utils/api-response';
 import { generateTransactionReference } from '../../shared/utils/transaction-ref';
 import { ratesService } from '../rates/rates.service';
 import { notifyAdmin } from '../../shared/utils/notify-admin';
+import { getCurrencySymbol } from '../../shared/constants/currencies';
 import { env } from '../../config/env';
 
 interface UserFilters {
@@ -220,7 +221,7 @@ export class AdminService {
         userId,
         type: 'TRANSFER',
         title: 'Transfer approved',
-        body: `Your transfer of £${amount} has been processed and sent successfully.`,
+        body: `Your transfer of ${getCurrencySymbol(transfer.currency)}${amount} has been processed and sent successfully.`,
       },
     });
 
@@ -286,7 +287,7 @@ export class AdminService {
         userId,
         type: 'TRANSFER',
         title: 'Transfer rejected',
-        body: `Your transfer of £${amount} was rejected${reason ? ': ' + reason : ''}. Funds have been returned to your account.`,
+        body: `Your transfer of ${getCurrencySymbol(transfer.currency)}${amount} was rejected${reason ? ': ' + reason : ''}. Funds have been returned to your account.`,
       },
     });
 
@@ -321,7 +322,7 @@ export class AdminService {
         userId,
         type: 'TRANSFER',
         title: 'Transfer under review',
-        body: `Your transfer of £${amount} has been placed back under review: ${reason}`,
+        body: `Your transfer of ${getCurrencySymbol(transfer.currency)}${amount} has been placed back under review: ${reason}`,
       },
     });
 
@@ -384,7 +385,7 @@ export class AdminService {
         userId,
         type: 'TRANSFER',
         title: 'Transfer reversed',
-        body: `Your transfer of £${amount} has been reversed${reason ? ': ' + reason : ''}. Funds have been returned to your account.`,
+        body: `Your transfer of ${getCurrencySymbol(transfer.currency)}${amount} has been reversed${reason ? ': ' + reason : ''}. Funds have been returned to your account.`,
       },
     });
 
@@ -467,7 +468,7 @@ export class AdminService {
           userId: loan.userId,
           type: NotificationType.LOAN,
           title: 'Loan Disbursed',
-          body: `Your ${loan.type.toLowerCase()} loan of £${principal.toLocaleString()} has been approved and credited to your ${account.type.replace('_', ' ').toLowerCase()} account ending ${account.accountNumber.slice(-4)}.`,
+          body: `Your ${loan.type.toLowerCase()} loan of ${getCurrencySymbol(loan.currency ?? 'GBP')}${principal.toLocaleString()} has been approved and credited to your ${account.type.replace('_', ' ').toLowerCase()} account ending ${account.accountNumber.slice(-4)}.`,
         },
       }),
     ]);
@@ -697,7 +698,7 @@ export class AdminService {
       : status === 'DECLINED' ? 'Insurance Quote Declined'
       : 'Insurance Quote Updated';
     const body = status === 'ACCEPTED'
-      ? `Your ${quote.type.toLowerCase()} insurance quote has been accepted at £${Number(premium ?? quote.premium).toFixed(2)}/month.`
+      ? `Your ${quote.type.toLowerCase()} insurance quote has been accepted at ${getCurrencySymbol('GBP')}${Number(premium ?? quote.premium).toFixed(2)}/month.`
       : status === 'DECLINED'
       ? `Your ${quote.type.toLowerCase()} insurance quote could not be processed at this time.`
       : `Your insurance quote status has been updated.`;
