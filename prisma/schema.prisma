@@ -104,6 +104,7 @@ enum TransferType {
 enum TransferStatus {
   PENDING
   PROCESSING
+  APPROVED
   COMPLETED
   FAILED
   CANCELLED
