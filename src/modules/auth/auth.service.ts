@@ -285,8 +285,10 @@ export class AuthService {
       // Accept either TOTP or email OTP
       let valid = false;
       if (user.twoFactorSecret) {
-        const secret = decrypt(user.twoFactorSecret);
-        valid = speakeasy.totp.verify({ secret, encoding: 'base32', token: totpCode, window: 1 });
+        try {
+          const secret = decrypt(user.twoFactorSecret);
+          valid = speakeasy.totp.verify({ secret, encoding: 'base32', token: totpCode, window: 1 });
+        } catch { /* invalid key — fall through to email OTP */ }
       }
       if (!valid) {
         // Try email OTP as fallback
@@ -297,7 +299,12 @@ export class AuthService {
 
     // Default: TOTP
     if (!user.twoFactorSecret) throw new AppError('User not found', 404, ErrorCodes.AUTH_004);
-    const secret = decrypt(user.twoFactorSecret);
+    let secret: string;
+    try {
+      secret = decrypt(user.twoFactorSecret);
+    } catch {
+      throw new AppError('Two-factor configuration is invalid. Please contact support.', 500, ErrorCodes.SYS_001);
+    }
     const valid = speakeasy.totp.verify({ secret, encoding: 'base32', token: totpCode, window: 1 });
     if (!valid) throw new AppError('Invalid 2FA code', 401, ErrorCodes.AUTH_006);
 
